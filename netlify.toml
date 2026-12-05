@@ -1,0 +1,9 @@
+# Configuration Netlify (utilisée quand le site est relié à GitHub).
+# Les règles de cache sont dans public/_headers.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

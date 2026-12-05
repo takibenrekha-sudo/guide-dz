@@ -59,7 +59,7 @@ export const WILAYAS = [
   "58 - In Guezzam",
 ];
 
-export const BOOK_PRICE = 4500;
+export const BOOK_PRICE = 3500;
 
 export const SHIPPING_DATA: Record<
   string,
@@ -131,14 +131,187 @@ export const getShippingPrice = (wilaya: string, type: string): number => {
   return type === "Bureau" ? data.bureau : data.domicile;
 };
 
-// Utilisation de chemins directs.
-// IMPORTANT : Assurez-vous que vos fichiers sont dans le même dossier que constants.ts
-// et qu'ils sont nommés exactement comme ci-dessous.
+// Nombre de wilayas réellement desservies (au moins un mode > 0 DA).
+export const DELIVERABLE_WILAYAS = WILAYAS.filter((w) => {
+  const d = SHIPPING_DATA[w];
+  return d && (d.domicile > 0 || d.bureau > 0);
+}).length;
+
+// Frais de livraison les plus bas proposés (affiché en toute transparence).
+export const MIN_SHIPPING = Math.min(
+  ...Object.values(SHIPPING_DATA)
+    .flatMap((d) => [d.domicile, d.bureau])
+    .filter((p) => p > 0)
+);
+
+const NBSP = String.fromCharCode(160);
+export const formatDA = (n: number) =>
+  Math.round(n).toLocaleString("fr-FR").replace(/\s/g, NBSP) + NBSP + "DA";
+
+// Images optimisées (WebP) générées à partir des JPG d'origine dans /public.
 export const IMAGES = {
-  couverture: "/couverture.jpg",
-  page1: "/page1.jpg",
-  page2: "/page2.jpg",
-  page3: "/page3.jpg",
-  livreOuvert: "/livre-ouvert.jpg",
-  contexte: "/livre.jpg", // ou /contexte.jpg selon le nom
+  couverture: "/couverture.webp",
+  livre: "/livre-2026.webp",
+  page1: "/page1.webp",
+  page2: "/page2.webp",
+  page3: "/page3.webp",
+  page4: "/page4.webp",
+  chapitre: "/livre-ouvert.webp",
+};
+
+export const GALLERY = [
+  {
+    src: IMAGES.livre,
+    thumb: "/livre-2026-thumb.webp",
+    caption: "Couverture — 2e édition 2026",
+    alt: "Couverture de la 2e édition 2026 du Guide des médicaments en Algérie, Dr Nadine Chabane : plus de 1 500 DCI et 4 000 spécialités",
+  },
+  {
+    src: IMAGES.page1,
+    thumb: "/page1-thumb.webp",
+    caption: "Ch. 01 · Douleur et anesthésie locale",
+    alt: "Page 53 : tableaux du kétoprofène, du dexkétoprofène et du diclofénac",
+  },
+  {
+    src: IMAGES.page2,
+    thumb: "/page2-thumb.webp",
+    caption: "Ch. 05 · Cancérologie et hémopathies malignes",
+    alt: "Page 150 : bortézomib, carfilzomib, ixazomib, enzymes et radio-isotopes",
+  },
+  {
+    src: IMAGES.page3,
+    thumb: "/page3-thumb.webp",
+    caption: "Ch. 08 · Diabètes et métabolisme glucidique",
+    alt: "Page 211 : spécialités à base de chlorhydrate de metformine",
+  },
+  {
+    src: IMAGES.page4,
+    thumb: "/page4-thumb.webp",
+    caption: "Ch. 14 · Immunologie et allergologie",
+    alt: "Page 314 : inhibiteurs de JAK, aprémilast, inhibiteurs de la C1-estérase",
+  },
+  {
+    src: IMAGES.chapitre,
+    thumb: "/livre-ouvert-thumb.webp",
+    caption: "Ch. 23 · Rhumatologie",
+    alt: "Page d'ouverture du chapitre 23, Rhumatologie",
+  },
+];
+
+// Chapitres visibles dans les extraits, avec leur code couleur d'origine.
+export const CHAPTERS = [
+  { n: "01", name: "Douleur et anesthésie locale", color: "#e39b94" },
+  { n: "05", name: "Cancérologie et hémopathies malignes", color: "#8e44ad" },
+  { n: "08", name: "Diabètes et métabolisme glucidique", color: "#3d5f17" },
+  { n: "14", name: "Immunologie et allergologie", color: "#f3b65a" },
+  { n: "23", name: "Rhumatologie", color: "#be0000" },
+];
+
+// Avis lecteurs : captures de messages reçus, publiées telles quelles
+// (fichiers dans /public/avis, du plus parlant au plus court).
+const REVIEW_DATA: [number, string][] = [
+  [1600, "Message de Ryma : « ce livre correspond exactement à ce que je cherchais, c'est clair, concis, bien organisé »"],
+  [1193, "Message d'un lecteur : « grâce à votre livre, j'ai gagné beaucoup de temps »"],
+  [1379, "Message d'une lectrice : « Je suis médecin spécialiste, et ça fait longtemps que je cherche un document pareil »"],
+  [1349, "Message d'un lecteur : « le meilleur ouvrage que j'ai reçu de toute ma vie », une aide considérable en stage pratique"],
+  [1426, "Message d'une lectrice : « En tant que consœur pharmacienne, je suis profondément admiratif du travail accompli »"],
+  [1231, "Message d'un lecteur : « Ça m'a vraiment été indispensable en tant qu'étudiant en pharmacie »"],
+  [852, "Message d'une lectrice : « Excellent ouvrage. C'est exactement ce que je cherchais »"],
+  [1266, "Message d'une lectrice : « j'ai bien reçu ma commande, le guide est juste magnifique »"],
+  [1213, "Message de Fatma : « J'ai reçu ma commande, elle est magnifique », avec une photo du livre"],
+  [1309, "Message de Meriem avec une photo du livre reçu et ses remerciements"],
+  [1117, "Message en arabe saluant le guide, avec une photo de la 2e édition"],
+  [458, "Message d'une lectrice : « oui j'ai reçu le livre, il est magnifique, merci beaucoup »"],
+  [1600, "Message de Ryma : « Si j'avais ça à l'internat j'aurais beaucoup moins galéré avec les médicaments »"],
+  [1262, "Message d'une lectrice : « C captivant, chapeau ! Une vie pleine de réussite »"],
+  [1408, "Message d'une lectrice : « J'ai reçu mon livre, trop contente », « c'est ce qu'il me fallait vraiment »"],
+  [1071, "Message d'un lecteur : « Merci pour l'effort et le temps consacré pour cette première édition »"],
+  [1261, "Message de Kamila avec une photo du livre reçu"],
+  [787, "Message de Fetah : « Oui parfaitement, le guide est 👌 »"],
+];
+
+export const REVIEWS = REVIEW_DATA.map(([h, alt], i) => {
+  const n = String(i + 1).padStart(2, "0");
+  return {
+    src: `/avis/avis-${n}.webp`,
+    thumb: `/avis/avis-${n}-thumb.webp`,
+    width: 720,
+    height: h,
+    alt,
+  };
+});
+
+// Citations mises en avant (texte exact des messages), avec l'index de la capture.
+export const FEATURED_QUOTES = [
+  {
+    quote:
+      "Ça fait un bon moment que je cherche un livre qui contient une liste plus ou moins complète des médicaments disponibles en Algérie et ce livre correspond exactement à ce que je cherchais, c'est clair, concis, bien organisé.",
+    author: "Ryma",
+    role: "Message reçu sur Instagram",
+    review: 0,
+  },
+  {
+    quote: "Je suis médecin spécialiste. Et ça fait longtemps que je cherche un document pareil.",
+    author: "Médecin spécialiste",
+    role: "Message reçu sur Instagram",
+    review: 2,
+  },
+  {
+    quote: "Ça m'a vraiment été indispensable en tant qu'étudiant en pharmacie.",
+    author: "Étudiant en pharmacie",
+    role: "Message reçu sur Instagram",
+    review: 5,
+  },
+];
+
+// Commande par message (WhatsApp, Messenger, Instagram).
+export const CONTACT = {
+  whatsapp: "213783214895", // format international, sans + ni espaces
+  messenger: "61585271442148", // identifiant de la page / du profil Facebook
+  instagram: "drnadinechabane",
+};
+
+export type OrderDraft = {
+  nom?: string;
+  telephone?: string;
+  wilaya?: string;
+  commune?: string;
+  adresse?: string;
+  mode?: string;
+  qty?: number;
+  shipping?: number;
+  total?: number;
+};
+
+/** Message de commande envoyé sur WhatsApp / Messenger / Instagram, rempli à partir du formulaire. */
+export const buildOrderMessage = (d: OrderDraft = {}) => {
+  const qty = d.qty ?? 1;
+  const lines = [
+    "Bonjour Dr Nadine, je souhaite commander le Guide des médicaments en Algérie (2e édition 2026).",
+    "",
+    `Nom et prénom : ${d.nom?.trim() || ""}`,
+    `Téléphone : ${d.telephone || ""}`,
+    `Wilaya : ${d.wilaya || ""}`,
+    `Commune : ${d.commune?.trim() || ""}`,
+  ];
+  if (d.adresse?.trim()) lines.push(`Adresse : ${d.adresse.trim()}`);
+  lines.push(
+    `Livraison : ${d.mode === "Bureau" ? "stop desk" : d.mode === "Domicile" ? "à domicile" : "à domicile / stop desk"}`,
+    `Quantité : ${qty}`
+  );
+  if (d.shipping && d.total) {
+    lines.push(
+      "",
+      `Livre : ${qty} × ${formatDA(BOOK_PRICE)} = ${formatDA(qty * BOOK_PRICE)}`,
+      `Frais de livraison : ${formatDA(d.shipping)}`,
+      `Total à payer à la livraison : ${formatDA(d.total)}`
+    );
+  }
+  return lines.join("\n");
+};
+
+export const CHANNELS = {
+  whatsapp: (text: string) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`,
+  messenger: (text: string) => `https://m.me/${CONTACT.messenger}?text=${encodeURIComponent(text)}`,
+  instagram: () => `https://ig.me/m/${CONTACT.instagram}`,
 };

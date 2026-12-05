@@ -1,35 +1,39 @@
+# Guide des Médicaments en Algérie — landing page
 
-# Guide des Médicaments Algérie 2025 - Configuration Email
+## Comment fonctionne une commande
 
-Pour recevoir les commandes directement par email, suivez exactement ces 3 étapes :
+1. Le client remplit le formulaire (nom, téléphone, wilaya, commune, adresse, mode de livraison, quantité).
+2. Il choisit **WhatsApp**, **Messenger** ou **Instagram**.
+3. La conversation s'ouvre avec la commande déjà rédigée à partir du formulaire (coordonnées, quantité, frais de livraison, total).
+   - WhatsApp (et Messenger, s'il le permet) : le message est pré-rempli, le client n'a qu'à appuyer sur Envoyer.
+   - Instagram : le message est copié automatiquement, le client le colle dans la conversation.
+4. La suite (confirmation, expédition) se fait directement avec l'administrateur dans la conversation.
 
-## 1. Créer votre point de réception (Gratuit)
-1. Allez sur [Formspree.io](https://formspree.io/) et créez un compte.
-2. Cliquez sur **"New Form"**.
-3. Donnez-lui un nom (ex: "Commandes Livre Médicaments").
-4. Dans le champ "Send emails to", mettez votre adresse email personnelle.
-5. Une fois le formulaire créé, cherchez votre **"Form ID"** (c'est une suite de lettres/chiffres comme `mqkoqvqp`).
+Aucun e-mail n'est envoyé et aucune donnée n'est stockée par le site.
 
-## 2. Activer la liaison dans le code
-1. Ouvrez le fichier `App.tsx`.
-2. Tout en haut, cherchez la ligne : `const FORMSPREE_ID = 'votre_id_ici';`.
-3. Remplacez `votre_id_ici` par votre ID Formspree.
+## Modifier les comptes de réception
 
-## 3. Tester la réception
-1. Allez sur votre site.
-2. Remplissez le formulaire de commande avec des informations de test.
-3. Cliquez sur **"Confirmer ma commande"**.
-4. Vérifiez votre boîte mail (et vos spams la première fois). Vous devriez recevoir un email structuré avec :
-   - Le nom du client
-   - Son numéro de téléphone
-   - Sa Wilaya
-   - Son adresse exacte
-   - La quantité voulue
+Dans `src/constants.ts`, objet `CONTACT` :
 
----
+```ts
+export const CONTACT = {
+  whatsapp: "213783214895", // format international, sans + ni espaces
+  messenger: "61585271442148", // identifiant de la page / du profil Facebook
+  instagram: "drnadinechabane",
+};
+```
 
-### Informations Techniques Supplémentaires
-- **Sujet de l'email** : Automatiquement formaté pour inclure le nom du client et la wilaya.
-- **Validation** : Le formulaire vérifie que les champs obligatoires sont remplis avant l'envoi.
-- **Confirmation** : Un message de succès s'affiche au client après l'envoi réussi.
-# guide-dz
+Le texte du message se règle dans `buildOrderMessage`, juste en dessous.
+
+## Prix et livraison
+
+- Prix du livre : `BOOK_PRICE` dans `src/constants.ts`.
+- Frais par wilaya et par mode (domicile / stop desk) : `SHIPPING_DATA`. Un tarif à `0` rend le mode indisponible pour cette wilaya.
+
+## Lancer le site
+
+```bash
+npm install
+npm run dev      # développement sur http://localhost:3000
+npm run build    # version de production dans dist/
+```

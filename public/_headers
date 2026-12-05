@@ -1,0 +1,14 @@
+# Cache des fichiers sur Netlify (copié dans dist/ à chaque build).
+
+# JS/CSS générés par Vite : le nom contient une empreinte, cache permanent.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images : cache 7 jours. Pour un changement immédiat d'une image,
+# donne-lui un nouveau nom de fichier.
+/*.webp
+  Cache-Control: public, max-age=604800
+/*.jpg
+  Cache-Control: public, max-age=604800
+/avis/*
+  Cache-Control: public, max-age=604800

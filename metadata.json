@@ -1,11 +1,11 @@
 {
-  "name": "Guide des Médicaments Algérie 2025",
+  "name": "Guide des Médicaments Algérie 2026",
   "description": "Référence complète des médicaments en Algérie. Trouvez les génériques et dosages. Livraison 58 Wilayas, Paiement à la main.",
   "requestFramePermissions": [],
   "openGraph": {
-    "title": "Guide des Médicaments Algérie 2025 🇩🇿",
+    "title": "Guide des Médicaments Algérie 2026 🇩🇿",
     "description": "L'outil indispensable pour les professionnels et étudiants de santé en Algérie. Commandez maintenant !",
-    "image": "./couverture.jpg",
+    "image": "./og-livre-2026.jpg",
     "type": "website"
   }
 }
