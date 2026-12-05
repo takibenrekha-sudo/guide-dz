@@ -148,63 +148,21 @@ const NBSP = String.fromCharCode(160);
 export const formatDA = (n: number) =>
   Math.round(n).toLocaleString("fr-FR").replace(/\s/g, NBSP) + NBSP + "DA";
 
-// Images optimisées (WebP) générées à partir des JPG d'origine dans /public.
+// Images optimisées (WebP) dans /public.
 export const IMAGES = {
-  couverture: "/couverture.webp",
   livre: "/livre-2026.webp",
-  page1: "/page1.webp",
-  page2: "/page2.webp",
-  page3: "/page3.webp",
-  page4: "/page4.webp",
-  chapitre: "/livre-ouvert.webp",
 };
 
-export const GALLERY = [
-  {
-    src: IMAGES.livre,
-    thumb: "/livre-2026-thumb.webp",
-    caption: "Couverture — 2e édition 2026",
-    alt: "Couverture de la 2e édition 2026 du Guide des médicaments en Algérie, Dr Nadine Chabane : plus de 1 500 DCI et 4 000 spécialités",
-  },
-  {
-    src: IMAGES.page1,
-    thumb: "/page1-thumb.webp",
-    caption: "Ch. 01 · Douleur et anesthésie locale",
-    alt: "Page 53 : tableaux du kétoprofène, du dexkétoprofène et du diclofénac",
-  },
-  {
-    src: IMAGES.page2,
-    thumb: "/page2-thumb.webp",
-    caption: "Ch. 05 · Cancérologie et hémopathies malignes",
-    alt: "Page 150 : bortézomib, carfilzomib, ixazomib, enzymes et radio-isotopes",
-  },
-  {
-    src: IMAGES.page3,
-    thumb: "/page3-thumb.webp",
-    caption: "Ch. 08 · Diabètes et métabolisme glucidique",
-    alt: "Page 211 : spécialités à base de chlorhydrate de metformine",
-  },
-  {
-    src: IMAGES.page4,
-    thumb: "/page4-thumb.webp",
-    caption: "Ch. 14 · Immunologie et allergologie",
-    alt: "Page 314 : inhibiteurs de JAK, aprémilast, inhibiteurs de la C1-estérase",
-  },
-  {
-    src: IMAGES.chapitre,
-    thumb: "/livre-ouvert-thumb.webp",
-    caption: "Ch. 23 · Rhumatologie",
-    alt: "Page d'ouverture du chapitre 23, Rhumatologie",
-  },
-];
+// Extrait feuilletable de la 2e édition (Heyzine).
+export const FLIPBOOK_URL = "https://heyzine.com/flip-book/50609bcf15.html";
 
-// Chapitres visibles dans les extraits, avec leur code couleur d'origine.
+// Chapitres visibles dans l'extrait feuilletable de la 2e édition.
 export const CHAPTERS = [
   { n: "01", name: "Douleur et anesthésie locale", color: "#e39b94" },
-  { n: "05", name: "Cancérologie et hémopathies malignes", color: "#8e44ad" },
+  { n: "02", name: "Antibiotiques et antibactériens", color: "#2f7f8c" },
   { n: "08", name: "Diabètes et métabolisme glucidique", color: "#3d5f17" },
-  { n: "14", name: "Immunologie et allergologie", color: "#f3b65a" },
-  { n: "23", name: "Rhumatologie", color: "#be0000" },
+  { n: "11", name: "Gastro-entérologie", color: "#8fa52a" },
+  { n: "22", name: "Psychiatrie et addictologie", color: "#8e44ad" },
 ];
 
 // Avis lecteurs : captures de messages reçus, publiées telles quelles

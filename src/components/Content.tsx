@@ -6,7 +6,7 @@ import { CHAPTERS } from "../constants";
 const STATS = [
   { value: "1 500+", label: "DCI référencées" },
   { value: "4 000+", label: "spécialités" },
-  { value: "26", label: "chapitres par spécialité" },
+  { value: "26", label: "classes thérapeutiques" },
   { value: "322", label: "pages en grand format A4" },
 ];
 
@@ -121,8 +121,8 @@ export function Anatomy() {
 const PILLARS = [
   {
     icon: BookOpen,
-    title: "26 chapitres par spécialité",
-    text: "Dermatologie, ophtalmologie, toxicologie, douleur et anesthésie… chaque discipline a son chapitre.",
+    title: "26 classes thérapeutiques",
+    text: "Douleur et anesthésie, antibiotiques, diabète, gastro-entérologie, psychiatrie… chacune a son chapitre.",
   },
   {
     icon: Layers,
@@ -166,7 +166,7 @@ export function Organisation() {
         </div>
 
         <div className="mt-14">
-          <p className="text-sm text-white/55">Quelques chapitres présents dans les extraits</p>
+          <p className="text-sm text-white/55">Quelques chapitres présents dans l'extrait</p>
           <ul className="mt-5 flex flex-wrap gap-3">
             {CHAPTERS.map((c) => (
               <li
@@ -183,7 +183,7 @@ export function Organisation() {
               </li>
             ))}
             <li className="inline-flex items-center rounded-full border border-dashed border-white/25 px-4 py-2 text-sm text-white/60">
-              + 21 autres chapitres
+              + 21 autres classes
             </li>
           </ul>
         </div>

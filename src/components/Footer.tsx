@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="max-w-sm">
             <Logo light />
             <p className="mt-5 text-sm leading-relaxed text-white/55">
-              L'ouvrage de référence du médicament en Algérie, par Dr Nadine Chabane. Pour les étudiants et les
+              L'ouvrage de référence du médicament en Algérie, par Dr Nadine Chabane, pharmacienne. Pour les étudiants et les
               professionnels de santé.
             </p>
             <ul className="mt-6 flex gap-3">

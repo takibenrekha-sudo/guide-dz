@@ -45,7 +45,7 @@ export default function Hero() {
           </p>
 
           <p className="animate-rise mt-4 text-sm text-muted" style={{ animationDelay: "200ms" }}>
-            Par <span className="font-semibold text-ink">Dr Nadine Chabane</span>
+            Par <span className="font-semibold text-ink">Dr Nadine Chabane</span>, pharmacienne
           </p>
 
           <div

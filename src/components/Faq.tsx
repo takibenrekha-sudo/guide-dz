@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Quel est le format du livre ?",
-    a: "Grand format A4 pour une meilleure lisibilité des tableaux, imprimé en recto-verso : 322 pages réparties en 26 chapitres.",
+    a: "Grand format A4 pour une meilleure lisibilité des tableaux, imprimé en recto-verso : 322 pages réparties en 26 classes thérapeutiques.",
   },
   {
     q: "Puis-je commander plusieurs exemplaires ?",

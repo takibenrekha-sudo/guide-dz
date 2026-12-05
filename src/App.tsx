@@ -1,7 +1,7 @@
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import { Anatomy, Audiences, Organisation, Stats } from "./components/Content";
-import Gallery from "./components/Gallery";
+import Flipbook from "./components/Flipbook";
 import Faq from "./components/Faq";
 import Reviews from "./components/Reviews";
 import OrderSection from "./components/OrderSection";
@@ -24,7 +24,7 @@ export default function App() {
         <Anatomy />
         <Organisation />
         <Audiences />
-        <Gallery />
+        <Flipbook />
         <Reviews />
         <Faq />
         <OrderSection />
