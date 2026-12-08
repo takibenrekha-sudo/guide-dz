@@ -47,16 +47,16 @@ export const WILAYAS = [
   "46 - Aïn Témouchent",
   "47 - Ghardaïa",
   "48 - Relizane",
-  "49 - El M'Ghair",
-  "50 - El Meniaa",
+  "49 - Timimoun",
+  "50 - Bordj Badji Mokhtar",
   "51 - Ouled Djellal",
-  "52 - Bordj Badji Mokhtar",
-  "53 - Béni Abbès",
-  "54 - Timimoun",
+  "52 - Béni Abbès",
+  "53 - In Salah",
+  "54 - In Guezzam",
   "55 - Touggourt",
   "56 - Djanet",
-  "57 - In Salah",
-  "58 - In Guezzam",
+  "57 - El M'Ghair",
+  "58 - El Meniaa",
 ];
 
 export const BOOK_PRICE = 3500;
@@ -83,22 +83,22 @@ export const SHIPPING_DATA: Record<
   "16 - Alger": { domicile: 400, bureau: 250 },
   "17 - Djelfa": { domicile: 750, bureau: 450 },
   "18 - Jijel": { domicile: 700, bureau: 400 },
-  "19 - Sétif": { domicile: 700, bureau: 400 },
+  "19 - Sétif": { domicile: 700, bureau: 350 },
   "20 - Saïda": { domicile: 700, bureau: 550 },
-  "21 - Skikda": { domicile: 700, bureau: 450 },
+  "21 - Skikda": { domicile: 700, bureau: 350 },
   "22 - Sidi Bel Abbès": { domicile: 700, bureau: 400 },
   "23 - Annaba": { domicile: 700, bureau: 450 },
-  "24 - Guelma": { domicile: 700, bureau: 500 },
+  "24 - Guelma": { domicile: 700, bureau: 350 },
   "25 - Constantine": { domicile: 700, bureau: 400 },
   "26 - Médéa": { domicile: 600, bureau: 300 },
   "27 - Mostaganem": { domicile: 700, bureau: 400 },
-  "28 - M'Sila": { domicile: 700, bureau: 500 },
+  "28 - M'Sila": { domicile: 700, bureau: 350 },
   "29 - Mascara": { domicile: 700, bureau: 450 },
   "30 - Ouargla": { domicile: 800, bureau: 500 },
   "31 - Oran": { domicile: 700, bureau: 400 },
   "32 - El Bayadh": { domicile: 900, bureau: 500 },
   "33 - Illizi": { domicile: 1200, bureau: 1100 },
-  "34 - Bordj Bou Arreridj": { domicile: 700, bureau: 500 },
+  "34 - Bordj Bou Arreridj": { domicile: 700, bureau: 350 },
   "35 - Boumerdès": { domicile: 600, bureau: 300 },
   "36 - El Tarf": { domicile: 700, bureau: 450 },
   "37 - Tindouf": { domicile: 1300, bureau: 850 },
@@ -106,23 +106,23 @@ export const SHIPPING_DATA: Record<
   "39 - El Oued": { domicile: 700, bureau: 550 },
   "40 - Khenchela": { domicile: 700, bureau: 450 },
   "41 - Souk Ahras": { domicile: 700, bureau: 400 },
-  "42 - Tipaza": { domicile: 600, bureau: 400 },
+  "42 - Tipaza": { domicile: 600, bureau: 300 },
   "43 - Mila": { domicile: 700, bureau: 400 },
   "44 - Aïn Defla": { domicile: 700, bureau: 400 },
   "45 - Naâma": { domicile: 900, bureau: 650 },
   "46 - Aïn Témouchent": { domicile: 700, bureau: 450 },
   "47 - Ghardaïa": { domicile: 800, bureau: 450 },
   "48 - Relizane": { domicile: 700, bureau: 400 },
-  "49 - El M'Ghair": { domicile: 800, bureau: 0 },
-  "50 - El Meniaa": { domicile: 1000, bureau: 700 },
+  "49 - Timimoun": { domicile: 1100, bureau: 750 },
+  "50 - Bordj Badji Mokhtar": { domicile: 0, bureau: 0 }, // absente de la liste Parkers
   "51 - Ouled Djellal": { domicile: 800, bureau: 600 },
-  "52 - Bordj Badji Mokhtar": { domicile: 0, bureau: 0 },
-  "53 - Béni Abbès": { domicile: 1200, bureau: 0 },
-  "54 - Timimoun": { domicile: 1000, bureau: 750 },
+  "52 - Béni Abbès": { domicile: 1200, bureau: 700 },
+  "53 - In Salah": { domicile: 1000, bureau: 1000 },
+  "54 - In Guezzam": { domicile: 0, bureau: 0 }, // absente de la liste Parkers
   "55 - Touggourt": { domicile: 800, bureau: 550 },
-  "56 - Djanet": { domicile: 0, bureau: 0 },
-  "57 - In Salah": { domicile: 1000, bureau: 1000 },
-  "58 - In Guezzam": { domicile: 0, bureau: 0 },
+  "56 - Djanet": { domicile: 0, bureau: 0 }, // absente de la liste Parkers
+  "57 - El M'Ghair": { domicile: 800, bureau: 0 },
+  "58 - El Meniaa": { domicile: 1000, bureau: 700 },
 };
 
 export const getShippingPrice = (wilaya: string, type: string): number => {
@@ -236,6 +236,7 @@ export type OrderDraft = {
   commune?: string;
   adresse?: string;
   mode?: string;
+  bureau?: string;
   qty?: number;
   shipping?: number;
   total?: number;
@@ -254,9 +255,10 @@ export const buildOrderMessage = (d: OrderDraft = {}) => {
   ];
   if (d.adresse?.trim()) lines.push(`Adresse : ${d.adresse.trim()}`);
   lines.push(
-    `Livraison : ${d.mode === "Bureau" ? "stop desk" : d.mode === "Domicile" ? "à domicile" : "à domicile / stop desk"}`,
-    `Quantité : ${qty}`
+    `Livraison : ${d.mode === "Bureau" ? "stop desk" : d.mode === "Domicile" ? "à domicile" : "à domicile / stop desk"}`
   );
+  if (d.bureau) lines.push(`Bureau de retrait : ${d.bureau}`);
+  lines.push(`Quantité : ${qty}`);
   if (d.shipping && d.total) {
     lines.push(
       "",

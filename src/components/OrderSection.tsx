@@ -1,5 +1,17 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, Banknote, ChevronDown, CircleCheck, House, Lock, Minus, Plus, Store } from "lucide-react";
+import {
+  AlertCircle,
+  Banknote,
+  ChevronDown,
+  CircleCheck,
+  House,
+  Lock,
+  MapPin,
+  Minus,
+  Phone,
+  Plus,
+  Store,
+} from "lucide-react";
 import {
   BOOK_PRICE,
   CHANNELS,
@@ -11,15 +23,17 @@ import {
 } from "../constants";
 import { InstagramIcon, MessengerIcon, WhatsAppIcon } from "./BrandIcons";
 import { trackInitiateCheckout, trackLead } from "../pixel";
+import { describeStopDesk, formatPhone, getStopDesks, type StopDesk } from "../stopDesks";
 
 const MAX_QTY = 20;
 
 type Mode = "Domicile" | "Bureau";
 type FieldName = "nom" | "telephone" | "wilaya" | "commune" | "adresse";
 type FormState = Record<FieldName, string>;
-type Errors = Partial<Record<FieldName, string>>;
+type ErrorKey = FieldName | "bureau";
+type Errors = Partial<Record<ErrorKey, string>>;
 
-const FIELD_ORDER: FieldName[] = ["nom", "telephone", "wilaya", "commune", "adresse"];
+const FIELD_ORDER: ErrorKey[] = ["nom", "telephone", "wilaya", "commune", "bureau", "adresse"];
 const EMPTY: FormState = { nom: "", telephone: "", wilaya: "", commune: "", adresse: "" };
 
 /** "+213 6 61 23 45 67" → "0661234567" */
@@ -33,7 +47,7 @@ const PHONE_RE = /^0[567]\d{8}$/;
 
 const MODE_LABEL: Record<Mode, string> = { Domicile: "À domicile", Bureau: "Stop desk" };
 
-function validate(f: FormState, mode: Mode, shipping: number): Errors {
+function validate(f: FormState, mode: Mode, shipping: number, deskMissing: boolean): Errors {
   const e: Errors = {};
   if (f.nom.trim().length < 3) e.nom = "Indiquez votre nom et prénom.";
   if (!f.telephone.trim()) e.telephone = "Indiquez un numéro pour que le livreur puisse vous joindre.";
@@ -48,6 +62,7 @@ function validate(f: FormState, mode: Mode, shipping: number): Errors {
       e.wilaya = `La livraison ${mode === "Domicile" ? "à domicile" : "en stop desk"} n'est pas disponible ici : choisissez l'autre mode.`;
   }
   if (!f.commune.trim()) e.commune = "Indiquez votre commune.";
+  if (deskMissing) e.bureau = "Choisissez le bureau où vous retirerez votre colis.";
   if (mode === "Domicile" && f.adresse.trim().length < 4)
     e.adresse = "Indiquez une adresse précise pour la livraison à domicile.";
   return e;
@@ -91,6 +106,38 @@ function Field({
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** Contenu d'une carte « bureau de retrait » : nom, adresse (arabe ou français), téléphones. */
+function StopDeskInfo({ desk, active }: { desk: StopDesk; active: boolean }) {
+  return (
+    <>
+      <span
+        className={`grid size-10 shrink-0 place-items-center rounded-xl ${
+          active ? "bg-teal text-white" : "bg-sand text-ink-soft"
+        }`}
+      >
+        <MapPin className="size-5" aria-hidden="true" strokeWidth={1.8} />
+      </span>
+      <span className="min-w-0 flex-1">
+        {desk.name && <span className="block text-[15px] font-semibold text-ink">{desk.name}</span>}
+        {desk.address && (
+          <span dir="auto" className="block text-sm leading-relaxed text-ink-soft">
+            {desk.address}
+          </span>
+        )}
+        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted tabular-nums">
+          <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Téléphone du bureau :</span>
+          {desk.phones.map((p) => (
+            <span key={p} className="whitespace-nowrap">
+              {formatPhone(p)}
+            </span>
+          ))}
+        </span>
+      </span>
+    </>
   );
 }
 
@@ -142,16 +189,29 @@ export default function OrderSection() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [mode, setMode] = useState<Mode>("Domicile");
   const [qty, setQty] = useState(1);
-  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+  const [touched, setTouched] = useState<Partial<Record<ErrorKey, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [sent, setSent] = useState<Channel | null>(null);
+  const [deskIndex, setDeskIndex] = useState<number | null>(null);
 
   const prices = form.wilaya ? SHIPPING_DATA[form.wilaya] : undefined;
   const shipping = getShippingPrice(form.wilaya, mode);
   const subtotal = qty * BOOK_PRICE;
   const total = subtotal + shipping;
-  const errors = validate(form, mode, shipping);
-  const showError = (f: FieldName) => ((touched[f] || submitted) && errors[f]) || undefined;
+
+  // Stop desk : un seul bureau → choisi d'office ; plusieurs → le client choisit.
+  const stopDeskMode = mode === "Bureau" && shipping > 0;
+  const desks = form.wilaya ? getStopDesks(form.wilaya) : [];
+  const desk = !stopDeskMode
+    ? undefined
+    : desks.length === 1
+      ? desks[0]
+      : deskIndex !== null
+        ? desks[deskIndex]
+        : undefined;
+
+  const errors = validate(form, mode, shipping, stopDeskMode && desks.length > 1 && !desk);
+  const showError = (f: ErrorKey) => ((touched[f] || submitted) && errors[f]) || undefined;
 
   const set = (f: FieldName) => (e: { target: { value: string } }) =>
     setForm((s) => ({ ...s, [f]: e.target.value }));
@@ -160,6 +220,7 @@ export default function OrderSection() {
   const onWilaya = (value: string) => {
     setForm((s) => ({ ...s, wilaya: value }));
     setTouched((t) => ({ ...t, wilaya: true }));
+    setDeskIndex(null);
     // Bascule automatiquement vers le seul mode disponible, s'il y en a un.
     const d = SHIPPING_DATA[value];
     if (!d) return;
@@ -175,6 +236,8 @@ export default function OrderSection() {
   const message = buildOrderMessage({
     ...form,
     telephone: normalizePhone(form.telephone),
+    adresse: mode === "Domicile" ? form.adresse : "",
+    bureau: desk ? describeStopDesk(desk) : undefined,
     mode,
     qty,
     shipping,
@@ -352,23 +415,89 @@ export default function OrderSection() {
                     })}
                   </div>
 
-                  <Field
-                    id="adresse"
-                    label={mode === "Domicile" ? "Adresse de livraison" : "Adresse"}
-                    optional={mode === "Bureau"}
-                    error={showError("adresse")}
-                  >
-                    <input
-                      id="adresse"
-                      autoComplete="street-address"
-                      value={form.adresse}
-                      onChange={set("adresse")}
-                      onBlur={blur("adresse")}
-                      placeholder="Cité, rue, n° de bâtiment…"
-                      className={inputClass(showError("adresse"))}
-                      {...aria("adresse")}
-                    />
-                  </Field>
+                  {mode === "Domicile" ? (
+                    <Field id="adresse" label="Adresse de livraison" error={showError("adresse")}>
+                      <input
+                        id="adresse"
+                        autoComplete="street-address"
+                        value={form.adresse}
+                        onChange={set("adresse")}
+                        onBlur={blur("adresse")}
+                        placeholder="Cité, rue, n° de bâtiment…"
+                        className={inputClass(showError("adresse"))}
+                        {...aria("adresse")}
+                      />
+                    </Field>
+                  ) : (
+                    <div>
+                      <p id="bureau-label" className="text-sm font-medium text-ink">
+                        Bureau de retrait
+                      </p>
+                      {!form.wilaya ? (
+                        <p className="mt-2 text-sm text-muted">
+                          Choisissez votre wilaya pour voir le bureau où retirer votre colis.
+                        </p>
+                      ) : !stopDeskMode ? null : desks.length === 0 ? (
+                        <p className="mt-2 text-sm text-muted">
+                          Nous vous indiquerons le bureau de retrait dans la conversation.
+                        </p>
+                      ) : desks.length === 1 ? (
+                        <>
+                          <div className="mt-2 flex items-start gap-4 rounded-2xl border border-teal bg-teal-tint/60 p-4 shadow-[inset_0_0_0_1px_var(--color-teal)]">
+                            <StopDeskInfo desk={desks[0]} active />
+                          </div>
+                          <p className="mt-2 text-sm text-muted">
+                            Vous retirez votre colis à ce bureau et payez sur place.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <div
+                            role="radiogroup"
+                            aria-labelledby="bureau-label"
+                            aria-describedby="bureau-msg"
+                            className="mt-2 grid gap-3"
+                          >
+                            {desks.map((d, i) => {
+                              const active = deskIndex === i;
+                              return (
+                                <label
+                                  key={d.name ?? i}
+                                  className={`relative flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-[border-color,background-color,box-shadow] has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-teal/20 ${
+                                    active
+                                      ? "border-teal bg-teal-tint/60 shadow-[inset_0_0_0_1px_var(--color-teal)]"
+                                      : showError("bureau")
+                                        ? "border-danger"
+                                        : "border-line hover:border-ink/25"
+                                  }`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="bureau"
+                                    id={i === 0 ? "bureau" : undefined}
+                                    checked={active}
+                                    onChange={() => setDeskIndex(i)}
+                                    className="sr-only"
+                                  />
+                                  <StopDeskInfo desk={d} active={active} />
+                                </label>
+                              );
+                            })}
+                          </div>
+                          {showError("bureau") ? (
+                            <p id="bureau-msg" className="mt-2 flex items-start gap-1.5 text-sm text-danger">
+                              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                              {showError("bureau")}
+                            </p>
+                          ) : (
+                            <p id="bureau-msg" className="mt-2 text-sm text-muted">
+                              {desks.length} bureaux dans votre wilaya : choisissez le plus proche de chez vous.
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
                 </fieldset>
               </div>
 

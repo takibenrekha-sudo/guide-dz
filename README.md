@@ -38,6 +38,7 @@ Le texte du message se règle dans `buildOrderMessage`, juste en dessous.
 
 - Prix du livre : `BOOK_PRICE` dans `src/constants.ts`.
 - Frais par wilaya et par mode (domicile / stop desk) : `SHIPPING_DATA`. Un tarif à `0` rend le mode indisponible pour cette wilaya.
+- Bureaux de retrait (stop desk) : `src/stopDesks.ts`, classés par numéro de wilaya. Un seul bureau s'affiche d'office ; s'il y en a plusieurs, le client choisit le sien. Le bureau choisi est ajouté au message de commande.
 
 ## Lancer le site
 
