@@ -10,6 +10,7 @@ import {
   getShippingPrice,
 } from "../constants";
 import { InstagramIcon, MessengerIcon, WhatsAppIcon } from "./BrandIcons";
+import { trackInitiateCheckout, trackLead } from "../pixel";
 
 const MAX_QTY = 20;
 
@@ -192,6 +193,7 @@ export default function OrderSection() {
     }
     if (c !== "whatsapp") navigator.clipboard?.writeText(message).catch(() => {});
     window.open(channelUrl(c), "_blank", "noopener");
+    trackLead(total, qty, c);
     setSent(c);
   };
 
@@ -213,7 +215,11 @@ export default function OrderSection() {
               </p>
             </div>
 
-            <form onSubmit={onSubmit} noValidate className="mt-14 grid gap-6 grid-cols-1 lg:grid-cols-12 lg:items-start">
+            <form
+              onSubmit={onSubmit}
+              onFocusCapture={() => trackInitiateCheckout(form.wilaya && shipping > 0 ? total : subtotal, qty)}
+              noValidate
+              className="mt-14 grid gap-6 grid-cols-1 lg:grid-cols-12 lg:items-start">
 
               <div className="space-y-10 rounded-3xl border border-line bg-white p-6 sm:p-10 lg:col-span-7">
                 <fieldset className="space-y-6">

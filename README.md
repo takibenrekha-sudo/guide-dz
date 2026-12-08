@@ -25,6 +25,15 @@ export const CONTACT = {
 
 Le texte du message se règle dans `buildOrderMessage`, juste en dessous.
 
+## Pixel Meta (publicités Facebook / Instagram)
+
+- ID du pixel : `936371072860580`, dans `index.html` (code de base : `PageView` à chaque visite).
+- Événements envoyés depuis `src/pixel.ts` :
+  - `InitiateCheckout` : le visiteur commence à remplir le formulaire ;
+  - `Lead` : il envoie sa commande sur WhatsApp, Messenger ou Instagram (formulaire valide), avec le montant en DZD.
+    C'est l'événement de conversion à choisir dans les campagnes.
+- Chaque événement n'est envoyé qu'une fois par visite.
+
 ## Prix et livraison
 
 - Prix du livre : `BOOK_PRICE` dans `src/constants.ts`.
