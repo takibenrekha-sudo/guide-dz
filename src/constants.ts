@@ -230,6 +230,7 @@ export const CONTACT = {
 };
 
 export type OrderDraft = {
+  numero?: string;
   nom?: string;
   telephone?: string;
   wilaya?: string;
@@ -246,7 +247,9 @@ export type OrderDraft = {
 export const buildOrderMessage = (d: OrderDraft = {}) => {
   const qty = d.qty ?? 1;
   const lines = [
-    "Bonjour Dr Nadine, je souhaite commander le Guide des médicaments en Algérie (2e édition 2026).",
+    d.numero
+      ? `Bonjour Dr Nadine, je confirme ma commande n° ${d.numero} du Guide des médicaments en Algérie (2e édition 2026).`
+      : "Bonjour Dr Nadine, je souhaite commander le Guide des médicaments en Algérie (2e édition 2026).",
     "",
     `Nom et prénom : ${d.nom?.trim() || ""}`,
     `Téléphone : ${d.telephone || ""}`,

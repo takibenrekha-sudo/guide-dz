@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { BOOK_PRICE, formatDA } from "../constants";
 
-export const Logo = ({ light = false }: { light?: boolean }) => (
-  <a href="#top" className="flex items-center gap-2.5" aria-label="Guide des Médicaments en Algérie — accueil">
+export const Logo = ({ light = false, href = "#top" }: { light?: boolean; href?: string }) => (
+  <a href={href} className="flex items-center gap-2.5" aria-label="Guide des Médicaments en Algérie — accueil">
     <span
       aria-hidden="true"
       className={`grid size-8 place-items-center rounded-lg ${light ? "bg-lime" : "bg-ink"}`}

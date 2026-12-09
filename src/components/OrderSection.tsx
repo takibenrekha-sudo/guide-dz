@@ -1,10 +1,11 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   Banknote,
   ChevronDown,
-  CircleCheck,
   House,
+  LoaderCircle,
   Lock,
   MapPin,
   Minus,
@@ -14,15 +15,14 @@ import {
 } from "lucide-react";
 import {
   BOOK_PRICE,
-  CHANNELS,
   SHIPPING_DATA,
   WILAYAS,
   buildOrderMessage,
   formatDA,
   getShippingPrice,
 } from "../constants";
-import { InstagramIcon, MessengerIcon, WhatsAppIcon } from "./BrandIcons";
-import { trackInitiateCheckout, trackLead } from "../pixel";
+import { trackInitiateCheckout } from "../pixel";
+import { makeOrderNumber, sendOrderEmail, type ConfirmedOrder } from "../order";
 import { describeStopDesk, formatPhone, getStopDesks, type StopDesk } from "../stopDesks";
 
 const MAX_QTY = 20;
@@ -150,49 +150,16 @@ const StepTitle = ({ n, children }: { n: number; children: ReactNode }) => (
   </legend>
 );
 
-type Channel = "whatsapp" | "messenger" | "instagram";
-
-const SEND_CHANNELS: {
-  id: Channel;
-  label: string;
-  Icon: (p: { className?: string }) => ReactNode;
-  className: string;
-}[] = [
-  {
-    id: "whatsapp",
-    label: "Envoyer sur WhatsApp",
-    Icon: WhatsAppIcon,
-    className: "bg-[#25D366] text-ink hover:bg-[#3ee07a]",
-  },
-  {
-    id: "messenger",
-    label: "Envoyer sur Messenger",
-    Icon: MessengerIcon,
-    className: "bg-white text-ink hover:bg-white/90",
-  },
-  {
-    id: "instagram",
-    label: "Envoyer sur Instagram",
-    Icon: InstagramIcon,
-    className: "bg-white text-ink hover:bg-white/90",
-  },
-];
-
-const SENT_NOTICE: Record<Channel, string> = {
-  whatsapp: "Votre commande est prête dans WhatsApp : appuyez sur Envoyer pour nous la transmettre.",
-  messenger:
-    "Votre commande est prête dans Messenger : appuyez sur Envoyer. Si le message est vide, collez-le, il est déjà copié.",
-  instagram: "Votre commande est copiée : collez-la dans la conversation Instagram, puis envoyez-la.",
-};
-
-export default function OrderSection() {
+export default function OrderSection({ onConfirmed }: { onConfirmed: (order: ConfirmedOrder) => void }) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [mode, setMode] = useState<Mode>("Domicile");
   const [qty, setQty] = useState(1);
   const [touched, setTouched] = useState<Partial<Record<ErrorKey, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
-  const [sent, setSent] = useState<Channel | null>(null);
+  const [sending, setSending] = useState(false);
   const [deskIndex, setDeskIndex] = useState<number | null>(null);
+  // Dernière commande validée : si le client revient la modifier, elle garde son numéro.
+  const lastOrder = useRef<ConfirmedOrder | null>(null);
 
   const prices = form.wilaya ? SHIPPING_DATA[form.wilaya] : undefined;
   const shipping = getShippingPrice(form.wilaya, mode);
@@ -233,36 +200,48 @@ export default function OrderSection() {
     "aria-describedby": showError(f) || f === "telephone" ? `${f}-msg` : undefined,
   });
 
-  const message = buildOrderMessage({
-    ...form,
-    telephone: normalizePhone(form.telephone),
-    adresse: mode === "Domicile" ? form.adresse : "",
-    bureau: desk ? describeStopDesk(desk) : undefined,
-    mode,
-    qty,
-    shipping,
-    total,
-  });
-  const channelUrl = (c: Channel) => (c === "instagram" ? CHANNELS.instagram() : CHANNELS[c](message));
-
-  /** Vérifie le formulaire puis ouvre la conversation avec la commande déjà rédigée. */
-  const send = (c: Channel) => {
+  /**
+   * Vérifie le formulaire, envoie la commande par e-mail à Dr Nadine Chabane,
+   * puis affiche la page de remerciement (où partent l'événement Lead et les boutons WhatsApp / Messenger / Instagram).
+   */
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (sending) return;
     setSubmitted(true);
     const first = FIELD_ORDER.find((f) => errors[f]);
     if (first) {
-      setSent(null);
       document.getElementById(first)?.focus();
       return;
     }
-    if (c !== "whatsapp") navigator.clipboard?.writeText(message).catch(() => {});
-    window.open(channelUrl(c), "_blank", "noopener");
-    trackLead(total, qty, c);
-    setSent(c);
-  };
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    send("whatsapp");
+    const prev = lastOrder.current;
+    const details = {
+      numero: prev?.numero ?? makeOrderNumber(),
+      nom: form.nom.trim(),
+      telephone: normalizePhone(form.telephone),
+      wilaya: form.wilaya,
+      commune: form.commune.trim(),
+      mode,
+      adresse: mode === "Domicile" ? form.adresse.trim() : undefined,
+      bureau: desk ? describeStopDesk(desk) : undefined,
+      qty,
+      shipping,
+      total,
+    };
+    const message = buildOrderMessage(details);
+
+    // Retour sur le formulaire sans rien changer : pas de deuxième e-mail.
+    if (prev && prev.emailSent && prev.message === message) {
+      onConfirmed(prev);
+      return;
+    }
+
+    setSending(true);
+    const emailSent = await sendOrderEmail(details, !!prev?.emailSent);
+    setSending(false);
+    const order: ConfirmedOrder = { ...details, message, emailSent };
+    lastOrder.current = order;
+    onConfirmed(order);
   };
 
   return (
@@ -274,7 +253,7 @@ export default function OrderSection() {
                 Recevez votre exemplaire, <span className="italic">payez à la livraison.</span>
               </h2>
               <p className="mt-5 text-lg text-muted">
-                Remplissez vos informations, puis envoyez votre commande sur WhatsApp, Messenger ou Instagram. Nous la confirmons avec vous directement dans la conversation.
+                Remplissez vos informations et validez : votre commande est enregistrée, puis vous la confirmez en un message sur WhatsApp, Messenger ou Instagram.
               </p>
             </div>
 
@@ -589,48 +568,27 @@ export default function OrderSection() {
                 </div>
 
                 <div className="mt-8">
-                  <p className="text-sm font-medium text-white/80">Envoyer ma commande via</p>
-                  <div className="mt-3 space-y-2.5">
-                    {SEND_CHANNELS.map(({ id, label, Icon, className }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => send(id)}
-                        className={`flex h-13 w-full items-center justify-center gap-2.5 rounded-full text-base font-semibold transition-[background-color,transform] active:scale-[0.99] ${className}`}
-                      >
-                        <Icon className="size-5" />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {sent && (
-                  <div role="status" className="mt-5 rounded-2xl bg-white/[0.07] p-4 text-sm text-white/85">
-                    <p className="flex gap-2.5">
-                      <CircleCheck className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden="true" />
-                      <span>
-                        {SENT_NOTICE[sent]}{" "}
-                        <a
-                          href={channelUrl(sent)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-lime underline underline-offset-4"
-                        >
-                          Rouvrir la conversation
-                        </a>
-                      </span>
-                    </p>
-                    {sent !== "whatsapp" && (
-                      <details className="mt-3">
-                        <summary className="cursor-pointer text-white/60 hover:text-white">Afficher le message à coller</summary>
-                        <pre className="mt-2 font-sans text-[13px] leading-relaxed whitespace-pre-wrap text-white/80 select-all">
-                          {message}
-                        </pre>
-                      </details>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-lime text-base font-semibold text-ink transition-[background-color,transform] hover:bg-[#d4e66b] active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
+                  >
+                    {sending ? (
+                      <>
+                        <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+                        Enregistrement…
+                      </>
+                    ) : (
+                      <>
+                        Valider ma commande
+                        <ArrowRight className="size-5" aria-hidden="true" />
+                      </>
                     )}
-                  </div>
-                )}
+                  </button>
+                  <p className="mt-3 text-center text-sm text-white/55">
+                    Étape suivante : confirmez-la en un message sur WhatsApp, Messenger ou Instagram.
+                  </p>
+                </div>
 
                 <ul className="mt-6 space-y-2.5 text-sm text-white/65">
                   <li className="flex items-center gap-2.5">

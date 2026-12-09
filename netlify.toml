@@ -7,3 +7,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Page de remerciement après une commande (servie par la même application).
+[[redirects]]
+  from = "/merci"
+  to = "/index.html"
+  status = 200

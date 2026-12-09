@@ -2,14 +2,16 @@
 
 ## Comment fonctionne une commande
 
-1. Le client remplit le formulaire (nom, téléphone, wilaya, commune, adresse, mode de livraison, quantité).
-2. Il choisit **WhatsApp**, **Messenger** ou **Instagram**.
-3. La conversation s'ouvre avec la commande déjà rédigée à partir du formulaire (coordonnées, quantité, frais de livraison, total).
+1. Le client remplit le formulaire (nom, téléphone, wilaya, commune, adresse ou bureau de retrait, quantité) et appuie sur **Valider ma commande**.
+2. Un numéro de commande est créé (`DZ-12345`) et la commande part **par e-mail** à Dr Nadine Chabane via Formspree (`src/order.ts`, formulaire `xgovnlwy` ; l'adresse de réception se règle sur formspree.io).
+3. Le client arrive sur la page **/merci** (« Commande enregistrée ! ») : c'est là que part l'événement `Lead` du pixel.
+4. Il confirme sa commande sur **WhatsApp**, **Messenger** ou **Instagram** : la conversation s'ouvre avec la commande déjà rédigée (numéro, coordonnées, quantité, frais de livraison, total).
    - WhatsApp (et Messenger, s'il le permet) : le message est pré-rempli, le client n'a qu'à appuyer sur Envoyer.
    - Instagram : le message est copié automatiquement, le client le colle dans la conversation.
-4. La suite (confirmation, expédition) se fait directement avec l'administrateur dans la conversation.
 
-Aucun e-mail n'est envoyé et aucune donnée n'est stockée par le site.
+Si l'e-mail n'a pas pu partir (pas de réseau, Formspree indisponible), la page /merci demande au client d'envoyer sa commande par message.
+S'il revient modifier sa commande, elle garde son numéro et un nouvel e-mail part avec la mention « modifiée ».
+Le site ne stocke rien sur un serveur : la commande n'est gardée que dans l'onglet du client, pour la page /merci.
 
 ## Modifier les comptes de réception
 
@@ -30,9 +32,11 @@ Le texte du message se règle dans `buildOrderMessage`, juste en dessous.
 - ID du pixel : `936371072860580`, dans `index.html` (code de base : `PageView` à chaque visite).
 - Événements envoyés depuis `src/pixel.ts` :
   - `InitiateCheckout` : le visiteur commence à remplir le formulaire ;
-  - `Lead` : il envoie sa commande sur WhatsApp, Messenger ou Instagram (formulaire valide), avec le montant en DZD.
-    C'est l'événement de conversion à choisir dans les campagnes.
-- Chaque événement n'est envoyé qu'une fois par visite.
+  - `Lead` (« Prospect » dans le Gestionnaire de publicités) : la page /merci s'affiche après une commande validée, avec le montant en DZD.
+    C'est l'événement de conversion à choisir dans les campagnes. Il part pendant que le client est encore sur le site,
+    et non au moment où WhatsApp s'ouvre (la page se ferme alors trop vite pour que Meta le reçoive).
+- `InitiateCheckout` n'est envoyé qu'une fois par visite, `Lead` une fois par commande (identifiant d'événement = numéro de commande).
+- La page /merci a sa propre adresse : on peut aussi créer une conversion personnalisée « l'URL contient /merci ».
 
 ## Prix et livraison
 

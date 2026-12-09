@@ -8,7 +8,7 @@ const FAQ = [
   },
   {
     q: "Comment se passe la commande ?",
-    a: "Remplissez le formulaire, puis choisissez WhatsApp, Messenger ou Instagram : la conversation s'ouvre avec votre commande déjà rédigée (vos coordonnées, la quantité et le total). Il suffit de l'envoyer, et nous la confirmons avec vous directement dans la conversation.",
+    a: "Remplissez le formulaire et validez : votre commande est enregistrée. Confirmez-la ensuite sur WhatsApp, Messenger ou Instagram : la conversation s'ouvre avec votre commande déjà rédigée (vos coordonnées, la quantité et le total). Il suffit de l'envoyer, et nous la confirmons avec vous directement dans la conversation.",
   },
   {
     q: "Combien coûte la livraison ?",
