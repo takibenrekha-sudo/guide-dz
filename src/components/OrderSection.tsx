@@ -21,7 +21,7 @@ import {
   formatDA,
   getShippingPrice,
 } from "../constants";
-import { trackInitiateCheckout } from "../pixel";
+import { trackInitiateCheckout, trackLead } from "../pixel";
 import { makeOrderNumber, sendOrderEmail, type ConfirmedOrder } from "../order";
 import { describeStopDesk, formatPhone, getStopDesks, type StopDesk } from "../stopDesks";
 
@@ -235,6 +235,10 @@ export default function OrderSection({ onConfirmed }: { onConfirmed: (order: Con
       onConfirmed(prev);
       return;
     }
+
+    // Meta enregistre la commande dès la validation, avant la confirmation par message
+    // (la page reste affichée pendant l'envoi de l'e-mail : l'événement a le temps de partir).
+    trackLead(details);
 
     setSending(true);
     const emailSent = await sendOrderEmail(details, !!prev?.emailSent);

@@ -32,9 +32,13 @@ Le texte du message se règle dans `buildOrderMessage`, juste en dessous.
 - ID du pixel : `936371072860580`, dans `index.html` (code de base : `PageView` à chaque visite).
 - Événements envoyés depuis `src/pixel.ts` :
   - `InitiateCheckout` : le visiteur commence à remplir le formulaire ;
-  - `Lead` (« Prospect » dans le Gestionnaire de publicités) : la page /merci s'affiche après une commande validée, avec le montant en DZD.
-    C'est l'événement de conversion à choisir dans les campagnes. Il part pendant que le client est encore sur le site,
-    et non au moment où WhatsApp s'ouvre (la page se ferme alors trop vite pour que Meta le reçoive).
+  - `Lead` (« Prospect » dans le Gestionnaire de publicités) : au clic sur « Valider ma commande » (formulaire correct),
+    avant la confirmation par message, avec le montant en DZD. C'est l'événement de conversion à choisir dans les campagnes.
+    Il part pendant que le client est encore sur le site, et non au moment où WhatsApp s'ouvre
+    (la page se ferme alors trop vite pour que Meta le reçoive). Rappelé à l'affichage de /merci par sécurité.
+  - `Contact` : le client clique « Confirmer sur WhatsApp / Messenger / Instagram » (Meta peut en perdre une partie).
+- Correspondance avancée : avec `Lead` et `Contact`, le Pixel reçoit le téléphone du client (format 213…), sa commune
+  et le pays (dz), qu'il chiffre (SHA-256) avant l'envoi, pour que Meta reconnaisse mieux les clients venus des pubs.
 - `InitiateCheckout` n'est envoyé qu'une fois par visite, `Lead` une fois par commande (identifiant d'événement = numéro de commande).
 - La page /merci a sa propre adresse : on peut aussi créer une conversion personnalisée « l'URL contient /merci ».
 

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Banknote, Check, SendHorizontal } from "lucide-react";
 import { BOOK_PRICE, CHANNELS, formatDA } from "../constants";
 import type { ConfirmedOrder } from "../order";
-import { trackLead } from "../pixel";
+import { trackContact, trackLead } from "../pixel";
 import { formatPhone } from "../stopDesks";
 import { InstagramIcon, MessengerIcon, WhatsAppIcon } from "./BrandIcons";
 import { Logo } from "./Header";
@@ -103,9 +103,9 @@ export default function ThankYou({ order, onEdit }: { order: ConfirmedOrder; onE
   const channelUrl = (c: Channel) => (c === "instagram" ? CHANNELS.instagram() : CHANNELS[c](order.message));
 
   useEffect(() => {
-    // Le visiteur est encore sur le site : Meta reçoit l'événement à coup sûr.
-    trackLead(order.numero, order.total, order.qty);
-  }, [order.numero, order.total, order.qty]);
+    // Filet de sécurité : le Lead part déjà au clic sur « Valider ma commande » (jamais deux fois par commande).
+    trackLead(order);
+  }, [order]);
 
   useEffect(() => {
     const previous = document.title;
@@ -124,6 +124,7 @@ export default function ThankYou({ order, onEdit }: { order: ConfirmedOrder; onE
 
   const open = (c: Channel) => {
     if (c !== "whatsapp") navigator.clipboard?.writeText(order.message).catch(() => {});
+    trackContact(order, c);
     setOpened(c);
   };
 
