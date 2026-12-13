@@ -1,7 +1,7 @@
 // Événements Meta Pixel. Le code de base (init + PageView) est dans index.html.
 
 /** Même identifiant que dans index.html. */
-const PIXEL_ID = "936371072860580";
+const PIXEL_ID = "1223184783296170";
 
 type Fbq = {
   (command: "track", event: string, params?: Record<string, unknown>, options?: { eventID?: string }): void;
@@ -79,7 +79,10 @@ export const trackLead = (c: OrderCustomer) => {
   });
   leadSentFor = c.numero;
   if (already) return;
-  track("Lead", { ...CONTENT, value: c.total, num_items: c.qty }, c.numero);
+  const params = { ...CONTENT, value: c.total, num_items: c.qty, content_type: "product", content_ids: ["guide-2026"] };
+  track("Lead", params, c.numero);
+  // Achat (paiement à la livraison) : c'est l'événement que suivent les campagnes « Ventes ».
+  track("Purchase", params, c.numero);
 };
 
 /**
