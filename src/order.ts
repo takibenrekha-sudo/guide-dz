@@ -1,8 +1,15 @@
-// Commande validée : numéro, e-mail à Dr Nadine Chabane (Formspree) et sauvegarde pour la page /merci.
+// Commande validée : numéro, envoi (Google Sheets + e-mail Formspree) et sauvegarde pour la page /merci.
 import { formatDA } from "./constants";
 
 /** Formulaire Formspree qui transmet les commandes par e-mail (l'adresse de réception se règle sur formspree.io). */
 const FORMSPREE_ID = "xgovnlwy";
+
+/**
+ * Adresse de l'application Web Google Apps Script (google-apps-script/commandes.gs) qui ajoute
+ * chaque commande au Google Sheets, sans limite. Vide = seulement Formspree.
+ */
+const GOOGLE_SHEET_URL =
+  "https://script.google.com/macros/s/AKfycbyTYc7Bg6yX32H8DdnRh9Pb_BQcUSONsckcTAyu7K9h-WM6R_BF3WtySW-Lb2DnUAM/exec";
 
 /** Au-delà, la page de remerciement s'affiche quand même : la commande part aussi par message. */
 const EMAIL_TIMEOUT_MS = 10_000;
@@ -51,20 +58,22 @@ export async function sendOrderEmail(o: Omit<ConfirmedOrder, "message" | "emailS
     ["Société de livraison", "Parkers"]
   );
 
-  try {
-    // Formulaire encodé (pas de JSON) : requête « simple », sans pré-vérification CORS,
-    // et keepalive pour qu'elle aboutisse même si le client quitte la page.
-    const request = fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
-      method: "POST",
-      headers: { Accept: "application/json" },
-      body: new URLSearchParams(fields),
-      keepalive: true,
-    }).then((r) => r.ok);
-    const timeout = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), EMAIL_TIMEOUT_MS));
-    return await Promise.race([request, timeout]);
-  } catch {
-    return false;
-  }
+  // Formulaire encodé (pas de JSON) : requête « simple », sans pré-vérification CORS,
+  // et keepalive pour qu'elle aboutisse même si le client quitte la page.
+  const post = (url: string, headers: Record<string, string> = {}) =>
+    fetch(url, { method: "POST", headers, body: new URLSearchParams(fields), keepalive: true })
+      .then((r) => r.ok)
+      .catch(() => false);
+
+  // La commande part vers Google Sheets ET Formspree : il suffit qu'un des deux la reçoive.
+  const requests = [post(`https://formspree.io/f/${FORMSPREE_ID}`, { Accept: "application/json" })];
+  if (GOOGLE_SHEET_URL) requests.push(post(GOOGLE_SHEET_URL));
+  const anyOk = new Promise<boolean>((resolve) => {
+    let pending = requests.length;
+    for (const r of requests) r.then((ok) => (ok ? resolve(true) : --pending === 0 && resolve(false)));
+  });
+  const timeout = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), EMAIL_TIMEOUT_MS));
+  return Promise.race([anyOk, timeout]);
 }
 
 export const saveOrder = (o: ConfirmedOrder) => {

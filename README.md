@@ -9,9 +9,21 @@
    - WhatsApp (et Messenger, s'il le permet) : le message est pré-rempli, le client n'a qu'à appuyer sur Envoyer.
    - Instagram : le message est copié automatiquement, le client le colle dans la conversation.
 
-Si l'e-mail n'a pas pu partir (pas de réseau, Formspree indisponible), la page /merci demande au client d'envoyer sa commande par message.
+Chaque commande est aussi ajoutée à un Google Sheets (voir plus bas). Si elle n'a pu partir nulle part (pas de réseau, services indisponibles), la page /merci demande au client d'envoyer sa commande par message.
 S'il revient modifier sa commande, elle garde son numéro et un nouvel e-mail part avec la mention « modifiée ».
 Le site ne stocke rien sur un serveur : la commande n'est gardée que dans l'onglet du client, pour la page /merci.
+
+## Recevoir les commandes dans Google Sheets (sans limite)
+
+Formspree gratuit s'arrête à 50 commandes par mois. Chaque commande part donc aussi vers un Google Sheets :
+
+1. Créer un Google Sheets vide (par exemple « Commandes guide-dz »).
+2. Menu **Extensions → Apps Script**, effacer le code, coller le contenu de `google-apps-script/commandes.gs`.
+   Mettre l'adresse qui doit recevoir les e-mails dans `EMAIL_DESTINATAIRE` (Gmail : 100 e-mails par jour au maximum ; au-delà, la commande est quand même dans le tableau).
+3. **Déployer → Nouveau déploiement**, type **Application Web** : « Exécuter en tant que : Moi », « Qui a accès : Tout le monde ». Autoriser l'accès demandé par Google.
+4. Copier l'adresse de l'application Web (elle finit par `/exec`) dans `GOOGLE_SHEET_URL`, dans `src/order.ts`, puis mettre le site en ligne.
+
+Si le script est modifié plus tard : **Déployer → Gérer les déploiements → Modifier → Nouvelle version** (l'adresse ne change pas).
 
 ## Modifier les comptes de réception
 
